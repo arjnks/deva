@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#141513" />
+  <meta property="og:title" content="For You" />
+  <meta property="og:description" content="An interactive portrait made of white roses." />
+  <meta property="og:type" content="website" />
+  <title>For You</title>
+
+  <link rel="preload" as="image" href="rose-hero.jpg" />
+  <link rel="preload" as="image" href="rose-tile.png" />
+  <link rel="preload" as="image" href="photo-roses.jpg" />
+  <link rel="preload" as="image" href="photo.jpg" />
+  <link rel="preload" as="image" href="rose-stem.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #141513;
+      --bg-card: #1a1b18;
+      --ivory: #f3efe6;
+      --ivory-soft: rgba(243, 239, 230, 0.74);
+      --gold: #c9b27c;
+      --muted: #9e998d;
+      --border: rgba(243, 239, 230, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ivory);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .atmosphere {
+      position: fixed;
+      inset: -12%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 56% 52% at 50% 44%, rgba(226, 214, 189, 0.105) 0%, rgba(20, 21, 19, 0) 72%),
+        radial-gradient(ellipse 64% 58% at 18% 18%, rgba(201, 178, 124, 0.055) 0%, rgba(20, 21, 19, 0) 65%),
+        radial-gradient(ellipse 80% 70% at 84% 88%, rgba(74, 84, 72, 0.16) 0%, rgba(20, 21, 19, 0) 62%);
+      animation: auraDrift 16s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    .petal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .bloom-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(86vw, 460px);
+      aspect-ratio: 1 / 1;
+      transform: translate3d(-50%, -50%, 0) scale(0.68);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 239, 230, 0.2) 0%, rgba(201, 178, 124, 0.07) 42%, rgba(20, 21, 19, 0) 72%);
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 1.1s var(--ease), transform 1.6s var(--ease);
+      will-change: transform, opacity;
+      animation: glowPulse 7.5s ease-in-out infinite;
+    }
+
+    .is-open .bloom-glow {
+      animation: glowPulseOpen 11s ease-in-out 1.4s infinite;
+      opacity: 0.62;
+      transform: translate3d(-50%, -50%, 0) scale(1.62);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    .corner-echo {
+      position: fixed;
+      top: -68px;
+      left: -68px;
+      width: min(44vw, 210px);
+      aspect-ratio: 1 / 1;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-18px, -18px, 0) scale(0.86) rotate(-18deg);
+      transition:
+        opacity 1.6s var(--ease) 1.05s,
+        transform 1.9s var(--ease) 1s;
+      mix-blend-mode: lighten;
+      will-change: transform, opacity;
+    }
+
+    .corner-echo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: blur(2.2px);
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: echoFloat 13s ease-in-out infinite;
+    }
+
+    .is-open .corner-echo {
+      opacity: 0.24;
+      transform: translate3d(0, 0, 0) scale(1) rotate(-8deg);
+    }
+
+    @media (min-width: 720px) {
+      .corner-echo {
+        top: -86px;
+        left: -74px;
+        width: min(26vw, 320px);
+      }
+
+      .is-open .corner-echo {
+        opacity: 0.3;
+      }
+    }
+
+    .stem-accent {
+      position: fixed;
+      right: -30px;
+      bottom: -10px;
+      width: min(42vw, 162px);
+      aspect-ratio: 3 / 4;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(26px, 38px, 0) scale(0.92) rotate(9deg);
+      transform-origin: 90% 100%;
+      transition:
+        opacity 1.45s var(--ease) 1.1s,
+        transform 1.75s var(--ease-soft) 1.1s;
+      will-change: transform, opacity;
+      mix-blend-mode: lighten;
+    }
+
+    .stem-parallax {
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .stem-accent img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: 85% 95%;
+      will-change: transform;
+    }
+
+    .is-open .stem-accent {
+      opacity: 0.52;
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+
+    .is-open .stem-accent img {
+      animation: stemSway 8.8s ease-in-out 2.5s infinite;
+    }
+
+    @media (min-width: 720px) {
+      .stem-accent {
+        right: 0;
+        bottom: 0;
+        width: min(36vw, 430px);
+        z-index: 2;
+      }
+
+      .is-open .stem-accent {
+        opacity: 0.92;
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .stem-accent {
+        width: min(34vw, 480px);
+      }
+    }
+
+    /* Opening Layer */
+    .intro-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      padding: 24px;
+    }
+
+    .is-open .intro-layer {
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      animation: softIn 1.1s var(--ease) 0.18s forwards;
+      transition: opacity 0.5s var(--ease), transform 0.65s var(--ease);
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: rgba(201, 178, 124, 0.52);
+      transform-origin: center;
+      transform: scaleX(0);
+      animation: ruleExpand 1.1s var(--ease) 0.35s forwards;
+    }
+
+    .is-open .eyebrow {
+      animation: none;
+      opacity: 0;
+      transform: translate3d(0, -14px, 0);
+    }
+
+    .orbit-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(86vw, 376px);
+      height: min(86vw, 376px);
+      transform: translate3d(-50%, -50%, 0) scale(0.92);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      animation: orbitFadeIn 1.5s var(--ease) 0.25s forwards;
+      transition: opacity 0.85s var(--ease) 0.05s, transform 1.45s var(--ease);
+      will-change: transform, opacity;
+    }
+
+    .orbit-ring svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .ring-draw {
+      fill: none;
+      stroke: rgba(201, 178, 124, 0.34);
+      stroke-width: 0.7;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: strokeDraw 2.1s var(--ease) 0.2s forwards;
+    }
+
+    .ring-spin-a {
+      transform-origin: 180px 180px;
+      animation: spinSlow 46s linear infinite;
+    }
+
+    .ring-spin-b {
+      transform-origin: 180px 180px;
+      animation: spinReverse 62s linear infinite;
+    }
+
+    .is-open .orbit-ring {
+      animation: none;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(1.62) rotate(24deg);
+    }
+
+    .pulse-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(64vw, 270px);
+      height: min(64vw, 270px);
+      border-radius: 50%;
+      border: 1px solid rgba(243, 239, 230, 0.22);
+      transform: translate3d(-50%, -50%, 0) scale(0.92);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      animation: rippleCue 4.2s var(--ease) 1.5s infinite;
+    }
+
+    .is-open .pulse-ring {
+      animation: none;
+      opacity: 0;
+    }
+
+    .rose-trigger {
+      position: relative;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      width: min(72vw, 304px);
+      aspect-ratio: 1 / 1;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      border-radius: 50%;
+      padding: 0;
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.84) rotate(-8deg);
+      animation: roseArrive 1.55s var(--ease) 0.06s forwards;
+      mix-blend-mode: lighten;
+      will-change: transform, opacity;
+    }
+
+    .rose-trigger:focus-visible {
+      box-shadow: 0 0 0 1px rgba(201, 178, 124, 0.55);
+    }
+
+    .rose-trigger img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: roseFloat 7.2s ease-in-out 1.5s infinite;
+      transition: transform 0.65s var(--ease);
+      will-change: transform;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .rose-trigger:hover img {
+        transform: scale(1.06) rotate(4deg);
+      }
+    }
+
+    .rose-trigger:active img {
+      transform: scale(0.96) rotate(-2deg);
+    }
+
+    .is-open .rose-trigger {
+      animation: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1.65) rotate(28deg);
+      transition:
+        opacity 0.65s var(--ease) 0.05s,
+        transform 0.95s var(--ease);
+    }
+
+    .is-open .rose-trigger img {
+      animation: none;
+    }
+
+    .tap-hint {
+      position: relative;
+      z-index: 6;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 19px;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      color: var(--ivory-soft);
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      animation: softIn 1.05s var(--ease) 0.6s forwards, hintPulse 3.2s ease-in-out 1.8s infinite;
+      transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
+      pointer-events: none;
+    }
+
+    .is-open .tap-hint {
+      animation: none;
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+
+    /* Revealed Portrait Stage */
+    .reveal-layer {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+      max-width: 440px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0) scale(0.96);
+      transition:
+        opacity 0.9s var(--ease) 0.25s,
+        transform 1.3s var(--ease) 0.25s;
+      will-change: transform, opacity;
+      perspective: 980px;
+    }
+
+    .is-open .reveal-layer {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .float-wrap {
+      will-change: transform;
+    }
+
+    .is-open .float-wrap {
+      animation: cardFloat 9.6s ease-in-out 2.4s infinite;
+    }
+
+    .parallax-wrap {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: min(74vw, 304px);
+      padding: 11px;
+      background: linear-gradient(180deg, rgba(243, 239, 230, 0.08) 0%, rgba(243, 239, 230, 0.025) 100%), var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      box-shadow:
+        0 30px 72px rgba(0, 0, 0, 0.68),
+        0 6px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(243, 239, 230, 0.1);
+    }
+
+    .corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.75s var(--ease) 1.55s, transform 0.95s var(--ease) 1.55s;
+    }
+
+    .corner::before,
+    .corner::after {
+      content: "";
+      position: absolute;
+      background: rgba(201, 178, 124, 0.65);
+    }
+
+    .corner::before { width: 100%; height: 1px; }
+    .corner::after { width: 1px; height: 100%; }
+
+    .c-tl { top: -6px; left: -6px; transform: translate3d(-6px, -6px, 0); }
+    .c-tl::before { top: 0; left: 0; }
+    .c-tl::after { top: 0; left: 0; }
+
+    .c-tr { top: -6px; right: -6px; transform: translate3d(6px, -6px, 0); }
+    .c-tr::before { top: 0; right: 0; }
+    .c-tr::after { top: 0; right: 0; }
+
+    .c-bl { bottom: -6px; left: -6px; transform: translate3d(-6px, 6px, 0); }
+    .c-bl::before { bottom: 0; left: 0; }
+    .c-bl::after { bottom: 0; left: 0; }
+
+    .c-br { bottom: -6px; right: -6px; transform: translate3d(6px, 6px, 0); }
+    .c-br::before { bottom: 0; right: 0; }
+    .c-br::after { bottom: 0; right: 0; }
+
+    .is-open .corner {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (min-width: 720px) {
+      .photo-frame {
+        width: 326px;
+        padding: 13px;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .photo-frame {
+        width: min(58vw, 234px);
+      }
+      .reveal-layer {
+        gap: 12px;
+      }
+    }
+
+    .photo-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 407 / 656;
+      overflow: hidden;
+      background: #141513;
+      border-radius: 1px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .photo-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 0%;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .img-roses {
+      z-index: 1;
+      opacity: 0;
+      transform: scale(1.06);
+      clip-path: circle(0% at 50% 42%);
+      transition:
+        opacity 1.15s var(--ease) 1.05s,
+        clip-path 1.55s var(--ease) 0.95s,
+        transform 2.2s var(--ease) 0.95s;
+      will-change: opacity, clip-path, transform;
+    }
+
+    .is-open .img-roses {
+      opacity: 1;
+      transform: scale(1);
+      clip-path: circle(120% at 50% 42%);
+    }
+
+    .show-original .img-roses {
+      opacity: 0;
+      transition: opacity 0.65s var(--ease);
+    }
+
+    .img-original {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.65s var(--ease);
+    }
+
+    .is-open.show-original .img-original {
+      opacity: 1;
+    }
+
+    /* Live interactive spring-physics white roses canvas inside the frame */
+    .rose-field-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.55s var(--ease);
+    }
+
+    .show-original .rose-field-canvas {
+      opacity: 0;
+    }
+
+    .photo-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      background: radial-gradient(circle 190px at var(--gx, 50%) var(--gy, 25%), rgba(243, 239, 230, 0.14), rgba(243, 239, 230, 0) 70%);
+      transition: opacity 0.45s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .is-open .photo-frame:hover .photo-glare {
+        opacity: 1;
+      }
+    }
+
+    .photo-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(
+        112deg,
+        rgba(243, 239, 230, 0) 20%,
+        rgba(243, 239, 230, 0.22) 48%,
+        rgba(201, 178, 124, 0.12) 56%,
+        rgba(243, 239, 230, 0) 80%
+      );
+      transform: translate3d(-135%, 0, 0);
+      opacity: 0;
+    }
+
+    .is-open .photo-inner::before {
+      animation: sheenSweep 1.65s var(--ease) 2.1s 1 forwards;
+    }
+
+    .photo-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(243, 239, 230, 0.09);
+    }
+
+    /* Word-by-word caption reveal */
+    .caption-block {
+      text-align: center;
+      max-width: 350px;
+      padding: 0 10px;
+    }
+
+    .caption-line {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(18.5px, 4.6vw, 22.5px);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.34;
+      letter-spacing: 0.01em;
+      color: var(--ivory);
+    }
+
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 2px;
+      margin-right: 0.22em;
+    }
+
+    .word-mask:last-child {
+      margin-right: 0;
+    }
+
+    .word-inner {
+      display: inline-block;
+      opacity: 0;
+      transform: translate3d(0, 108%, 0);
+      transition:
+        opacity 0.75s var(--ease) var(--d, 1.5s),
+        transform 0.9s var(--ease) var(--d, 1.5s);
+      will-change: transform, opacity;
+    }
+
+    .is-open .word-inner {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .caption-rule {
+      width: 44px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(201, 178, 124, 0), rgba(201, 178, 124, 0.78), rgba(201, 178, 124, 0));
+      margin: 9px auto 8px;
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform 0.95s var(--ease) 2.05s, opacity 0.8s var(--ease) 2.05s;
+      will-change: transform, opacity;
+    }
+
+    .is-open .caption-rule {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .interact-hint {
+      font-size: 9.5px;
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      transition: opacity 0.9s var(--ease) 2.25s, transform 1s var(--ease) 2.25s;
+    }
+
+    .is-open .interact-hint {
+      opacity: 0.85;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .is-open .interact-hint.used {
+      opacity: 0.45;
+      transition: opacity 0.8s ease;
+    }
+
+    .tap-ripple {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(243, 239, 230, 0.36);
+      transform: translate3d(-50%, -50%, 0) scale(0.4);
+      pointer-events: none;
+      z-index: 6;
+      animation: tapRippleOut 0.95s var(--ease) forwards;
+    }
+
+    /* Bottom control bar */
+    .controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 0 20px;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      transition: opacity 0.85s var(--ease) 2.1s, transform 0.9s var(--ease) 2.1s;
+    }
+
+    .is-open .controls {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .control-btn {
+      background: transparent;
+      border: 0;
+      padding: 6px 4px 4px;
+      font-family: "Inter", sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(243, 239, 230, 0.54);
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .control-btn:hover,
+    .control-btn:focus-visible {
+      color: var(--ivory);
+      border-bottom-color: rgba(201, 178, 124, 0.55);
+      transform: translate3d(0, -1px, 0);
+      outline: none;
+    }
+
+    .control-btn.accent {
+      color: rgba(243, 239, 230, 0.78);
+      border-bottom-color: rgba(201, 178, 124, 0.36);
+    }
+
+    @keyframes auraDrift {
+      0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+      100% { transform: translate3d(1.5%, 1.2%, 0) scale(1.06); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.18; transform: translate3d(-50%, -50%, 0) scale(0.66); }
+      50% { opacity: 0.32; transform: translate3d(-50%, -50%, 0) scale(0.76); }
+    }
+
+    @keyframes glowPulseOpen {
+      0%, 100% { opacity: 0.56; transform: translate3d(-50%, -50%, 0) scale(1.56); }
+      50% { opacity: 0.72; transform: translate3d(-50%, -50%, 0) scale(1.72); }
+    }
+
+    @keyframes roseArrive {
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes softIn {
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes ruleExpand {
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes orbitFadeIn {
+      to {
+        opacity: 1;
+        transform: translate3d(-50%, -50%, 0) scale(1);
+      }
+    }
+
+    @keyframes strokeDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes rippleCue {
+      0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.86); }
+      22% { opacity: 0.52; }
+      100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(1.36); }
+    }
+
+    @keyframes roseFloat {
+      0%, 100% { transform: scale(1) rotate(0deg) translate3d(0, 0, 0); }
+      33% { transform: scale(1.035) rotate(2.1deg) translate3d(0, -4px, 0); }
+      66% { transform: scale(1.015) rotate(-1.4deg) translate3d(0, 3px, 0); }
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.58; }
+      50% { opacity: 0.98; }
+    }
+
+    @keyframes stemSway {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(-2.2deg) scale(1.028); }
+    }
+
+    @keyframes echoFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(8px, 6px, 0) rotate(3.5deg); }
+    }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      35% { transform: translate3d(0, -5px, 0) rotate(0.4deg); }
+      70% { transform: translate3d(0, 2px, 0) rotate(-0.3deg); }
+    }
+
+    @keyframes sheenSweep {
+      0% { opacity: 0; transform: translate3d(-135%, 0, 0); }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(135%, 0, 0); }
+    }
+
+    @keyframes tapRippleOut {
+      0% { opacity: 0.6; transform: translate3d(-50%, -50%, 0) scale(0.5); }
+      100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(9.5); }
+    }
+
+    @media (max-height: 560px) {
+      html, body {
+        overflow-y: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.35s !important;
+        transition-delay: 0ms !important;
+      }
+      .petal-canvas, .rose-field-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="bloom-glow" aria-hidden="true"></div>
+  <canvas class="petal-canvas" id="petalCanvas" aria-hidden="true"></canvas>
+
+  <div class="corner-echo" aria-hidden="true">
+    <img src="rose-hero.jpg" alt="" width="1024" height="1024" />
+  </div>
+
+  <div class="orbit-ring" aria-hidden="true">
+    <svg viewBox="0 0 360 360">
+      <g class="ring-spin-a">
+        <circle class="ring-draw" cx="180" cy="180" r="154" />
+        <circle cx="180" cy="26" r="2.2" fill="#c9b27c" opacity="0.65" />
+        <circle cx="180" cy="334" r="1.6" fill="#f3efe6" opacity="0.45" />
+      </g>
+      <g class="ring-spin-b">
+        <circle cx="180" cy="180" r="168" fill="none" stroke="rgba(243,239,230,0.14)" stroke-width="0.6" stroke-dasharray="3 11" />
+        <circle cx="12" cy="180" r="1.6" fill="#c9b27c" opacity="0.45" />
+      </g>
+    </svg>
+  </div>
+  <div class="pulse-ring" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+    <section class="intro-layer" id="introLayer" aria-label="Opening white rose">
+      <p class="eyebrow" id="eyebrowText">For you</p>
+      <button
+        type="button"
+        class="rose-trigger"
+        id="roseTrigger"
+        aria-label="Tap the white rose to open"
+      >
+        <img src="rose-hero.jpg" alt="White garden rose" width="1024" height="1024" />
+      </button>
+      <p class="tap-hint" id="tapHint">Tap the rose</p>
+    </section>
+
+    <section class="reveal-layer" id="revealLayer" aria-hidden="true">
+      <div class="float-wrap">
+        <div class="parallax-wrap" id="parallaxWrap">
+          <figure class="photo-frame" id="photoFrame">
+            <span class="corner c-tl" aria-hidden="true"></span>
+            <span class="corner c-tr" aria-hidden="true"></span>
+            <span class="corner c-bl" aria-hidden="true"></span>
+            <span class="corner c-br" aria-hidden="true"></span>
+            <div class="photo-inner" id="photoInner" aria-label="Interactive white rose portrait. Drag or tap to part the roses.">
+              <img
+                class="photo-layer img-roses"
+                id="rosesImg"
+                src="photo-roses.jpg"
+                alt="Portrait constructed from 22,172 miniature white garden roses"
+                width="814"
+                height="1312"
+              />
+              <img
+                class="photo-layer img-original"
+                id="originalImg"
+                src="photo.jpg"
+                alt="Original portrait beside marigold flowers"
+                width="407"
+                height="656"
+              />
+              <canvas class="rose-field-canvas" id="roseFieldCanvas" aria-hidden="true"></canvas>
+              <div class="photo-glare" id="photoGlare" aria-hidden="true"></div>
+            </div>
+          </figure>
+        </div>
+      </div>
+
+      <div class="caption-block">
+        <p class="caption-line" id="captionText"></p>
+        <div class="caption-rule" aria-hidden="true"></div>
+        <p class="interact-hint" id="interactHint">Brush or tap the roses</p>
+      </div>
+    </section>
+
+    <div class="stem-accent" id="stemAccent" aria-hidden="true">
+      <div class="stem-parallax" id="stemParallax">
+        <img src="rose-stem.jpg" alt="" width="864" height="1152" />
+      </div>
+    </div>
+
+    <nav class="controls" aria-label="Portrait controls">
+      <button type="button" class="control-btn" id="replayBtn">Replay</button>
+      <button type="button" class="control-btn accent" id="scatterBtn">Scatter</button>
+      <button type="button" class="control-btn" id="modeBtn">Original</button>
+    </nav>
+  </main>
+
+  <script>
+    // Edit your text here.
+    const CONFIG = {
+      eyebrow: "For you",
+      hint: "Tap the rose",
+      caption: "22k white roses in this frame , but the smile of the girl I like still stands out.",
+      interactHint: "-A",
+      pageTitle: "For You"
+    };
+
+    // Embedded 32x52 luminance map of photo.jpg so interactive roses work identically over file:// and HTTPS.
+    const LUM_COLS = 32;
+    const LUM_ROWS = 52;
+    const LUM_B64 = "5da3nnFUd3J4gUdfuPDjZSIiHh4eKpbv8/P24iwyMjbfpol9YUZIblqTOYzu40kaGBohICIwNYva7/ThLDA0M86kfGxHPjdtXW9Vge+WIRkYGRskKi82PVe97tkuMzUywKGIe0otOWRoZlJN7XcbMCoiIyAqLjQyKEbB0CgtLiy+oJOGWihAa1dgVqDudRxXXVleZVQ8RD00N23AMDUzNKWVhpN0LihnUHNp4+9aFWGHeVaHva+QY1I/Jnw3Oy0wrreQYWU7HEhjdnPtzZIPMUGTnIeiv8xsLhYdPEM3KyfFuqqlgUdHKVl2xtXRxhMuQ3GpqoSpyDcnIhooKj49LZuRf2GUXyIwTHCwf+/hPTSDblilqbqeHyEhICwfND46WXF5aEgtIiQqPB844e6YRYeSN16PuGUbHipEcWFyaEiigW+BjVFhcmBudqns8c7ESpG3b3xeVy8YK1FXVWem2ceffIWjUEpWaoGXsbmieUgSLJzanSRIVDovNURwosmWzLKVma9dSl5ugpiWXWZcLBYMkdeGHVtUV1xhWoS8usK9lWZNOzlEXXCDmolcZmRBKB5tpWEzb3uajXSFnbO60j0wHhwhMEFWa4Skm5yxolwnN6nHOUB3sLOmkZm+pMTOOi8eHCw9OFFogaOfm6iHYh9htLlSVaa4pbGSocKiwso9NjI1MiwtTWqGmIqLl35dSn/CnF2MqreLl56jrqK6xURCQUZIRz1AUWZ5iZCQelphk8t4iJawtIGAjaKKo7bEYF5eYWhrZ2hqcHV/j5NyT2ejzpONm7epgouGfISntsJmZ2hobW1nZWNmbXqPk2NLeK7GZn29p5CCj39ZhKawuGdmZmhtamFfYGBmcYWOS1qFsrhIi7OVgX6EWVuCoKiPZ1xWVlZVUlZZW2BqfHw8ZYiunz1ufnRlc3BCZIaYold2ZlVTW0xISU9YYGpyVTpriqiUVVZBOTdEP01th5SYf7GuoZGQmFNER09aXIZEM3CVnnt0WEFGLis0W3uLkJiSqKKpaGRZioddUUZll1YnWJFvdZCBYWFjbnV4ho2KhpWom7R7gKJnfK19V0FuY0NFboJ/hoF/gISJj42KhYWYnrG5l2qdxYRpYoejWk9eOmmHeGpub3l7enmBhn6GxsrCm29oWlVpaGNnUnqOW3GQt7y8fU5vkpqCZldYZq/e3d6xpbSqpq6qqJ15S3OVrJW7xMO+pKrL4szSvbfazOrx6byjjnBva52tq5mdgaukobq+1Lactsrc4NXjy+fm3efqx7MwKykwVJepmYyTwIiup8HSraa1wui73evA1NnZ3NvDtnx2j6ewloZ0d66kibWSr8uqwp+65tim5Myrv+TYyMa3paSvnItsaUiJvoyJuJWgwr25kqza5ri03a2q0s7EfXpzfKyRWFBRe6aik464lpmqz56erdTvzKnQtqO4xcF5b29us7NvR2ussouMn7eUpZbAmbDG0OfetLPQnq27u4RkZUBWWVlss9GLo4aws5Kpmtaey9zH1+3Dq9exqrezuHZiW0ZQV6vWlJOkhsCxgqCWxcHT59XN7dyxx9axrK2sg2dWb1Of2656p5yGur14p4eg1M/e4MDg7r6938+mqXppfWqjrN3AdJeokJC+v4GtmZLh2t/myc7w07zW0Lird3yrjp3fzGiXm6KJnr69j66Zld3Ou8TUrufrv8nMxnV/T3iz4dp0g6afmoa4t7OSs5mYyOfdsc62xe7Txc6ERF80gN7mqXOlqKOPlMqxspy7kZSy7OfHrsOy19XDrzRBNF7Q7saGnK+knYme1bmon8Kckpzl5tuqs77Z2tKlOUZBs+jdu6S2t6KYj6LSypSkyaOgm9Hl47yjv+Db2os7RI/Z6Mepn8G1o5KWtMnYdKPMtKSg2+TlzJ642ruOekNIwebKp4K2wbSjkZnJv9Vpn83Dp6bj5OHPmqbT0oZ4SU7Y4a2Ji7/DuZyUnd2zzGqbx8yrtOTn39qomcXmi3VNTN/JoWyuw8ezlZ6l5arLb5HD0K++5d3b272Uq9uxdFBUz6mKbbrKxKqVpK/krsZ3i7/PqbjnuqW1wZy42cp2X1+WkW+Jyc24o5iqv9jAwYKIs8WineLa1M65mbLXwHNxnHtwYpa9x6+Zl57TwcvBmpHDyK+n3b/G2Lucp9K9n8qWY4aHkJy0l3mVhNaVz8uliMzBqa7bs6utpLO3tcWYW04=";
+
+    const lumBytes = (() => {
+      const bin = atob(LUM_B64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    })();
+
+    document.title = CONFIG.pageTitle;
+    document.getElementById("eyebrowText").textContent = CONFIG.eyebrow;
+    document.getElementById("tapHint").textContent = CONFIG.hint;
+    document.getElementById("interactHint").textContent = CONFIG.interactHint;
+
+    const captionEl = document.getElementById("captionText");
+    captionEl.setAttribute("aria-label", CONFIG.caption);
+    CONFIG.caption.split(/\s+/).forEach((word, i) => {
+      const mask = document.createElement("span");
+      mask.className = "word-mask";
+      mask.setAttribute("aria-hidden", "true");
+      const inner = document.createElement("span");
+      inner.className = "word-inner";
+      inner.style.setProperty("--d", `${(1.32 + i * 0.055).toFixed(3)}s`);
+      inner.textContent = word;
+      mask.appendChild(inner);
+      captionEl.appendChild(mask);
+    });
+
+    const stage = document.getElementById("stage");
+    const trigger = document.getElementById("roseTrigger");
+    const revealLayer = document.getElementById("revealLayer");
+    const introLayer = document.getElementById("introLayer");
+    const replayBtn = document.getElementById("replayBtn");
+    const scatterBtn = document.getElementById("scatterBtn");
+    const modeBtn = document.getElementById("modeBtn");
+    const parallaxWrap = document.getElementById("parallaxWrap");
+    const stemParallax = document.getElementById("stemParallax");
+    const photoFrame = document.getElementById("photoFrame");
+    const photoInner = document.getElementById("photoInner");
+    const photoGlare = document.getElementById("photoGlare");
+    const originalImg = document.getElementById("originalImg");
+    const interactHint = document.getElementById("interactHint");
+
+    let isOpen = false;
+    let showingOriginal = false;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---------------- Pre-baked brightness-stepped rose sprites ---------------- */
+    const roseTile = new Image();
+    roseTile.src = "rose-tile.png";
+    let roseSprites = [];
+
+    function buildRoseSprites() {
+      const levels = 12;
+      roseSprites = [];
+      for (let i = 0; i < levels; i++) {
+        const b = 0.16 + (i / (levels - 1)) * 0.84;
+        const c = document.createElement("canvas");
+        c.width = 48;
+        c.height = 48;
+        const x = c.getContext("2d");
+        x.drawImage(roseTile, 0, 0, 48, 48);
+        x.globalCompositeOperation = "multiply";
+        const r = Math.round(255 * b);
+        const g = Math.round(249 * b);
+        const bl = Math.round(237 * b);
+        x.fillStyle = `rgb(${r},${g},${bl})`;
+        x.fillRect(0, 0, 48, 48);
+        x.globalCompositeOperation = "destination-in";
+        x.drawImage(roseTile, 0, 0, 48, 48);
+        roseSprites.push(c);
+      }
+      initRoseField();
+    }
+
+    /* ---------------- Layer A: Interactive Rose Field INSIDE the Portrait ---------------- */
+    const fieldCanvas = document.getElementById("roseFieldCanvas");
+    const fctx = fieldCanvas.getContext("2d");
+    const peekMaskCanvas = document.createElement("canvas");
+    const pmctx = peekMaskCanvas.getContext("2d");
+    const peekPhotoCanvas = document.createElement("canvas");
+    const ppctx = peekPhotoCanvas.getContext("2d");
+
+    let fw = 0;
+    let fh = 0;
+    let fdpr = 1;
+    let fieldRoses = [];
+    let fieldDirty = false;
+    let fieldActive = false;
+    let scatterUntil = 0;
+    let lastFieldTime = 0;
+    let fieldRaf = null;
+    const pointerField = { active: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0 };
+    const shockwaves = [];
+
+    function initRoseField() {
+      fw = Math.max(200, Math.round(photoInner.clientWidth || 300));
+      fh = Math.max(320, Math.round(photoInner.clientHeight || 483));
+      fdpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      fieldCanvas.width = Math.round(fw * fdpr);
+      fieldCanvas.height = Math.round(fh * fdpr);
+      fctx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
+
+      peekMaskCanvas.width = fw;
+      peekMaskCanvas.height = fh;
+      peekPhotoCanvas.width = fw;
+      peekPhotoCanvas.height = fh;
+
+      const cellW = fw / LUM_COLS;
+      const cellH = fh / LUM_ROWS;
+      fieldRoses = [];
+
+      for (let r = 0; r < LUM_ROWS; r++) {
+        const xOff = (r % 2 === 1) ? cellW * 0.48 : 0;
+        for (let c = 0; c < LUM_COLS; c++) {
+          const idx = r * LUM_COLS + c;
+          const lum = lumBytes[idx] / 255;
+          const hx = Math.min(fw, Math.max(0, (c + 0.5) * cellW + xOff - cellW * 0.24));
+          const hy = (r + 0.5) * cellH;
+          const baseSize = cellW * (1.28 + lum * 0.24);
+          const spriteIdx = Math.min(11, Math.max(0, Math.floor(lum * 12)));
+          fieldRoses.push({
+            hx, hy,
+            x: hx, y: hy,
+            vx: 0, vy: 0,
+            rot: ((r * 17 + c * 31) % 360) * (Math.PI / 180),
+            vRot: 0,
+            scale: 1,
+            baseSize,
+            spriteIdx,
+            lum,
+            wake: 0
+          });
+        }
+      }
+    }
+
+    function paintPeekCircle(x, y, radius, strength) {
+      const g = pmctx.createRadialGradient(x, y, 0, x, y, radius);
+      g.addColorStop(0, `rgba(255,255,255,${strength})`);
+      g.addColorStop(0.55, `rgba(255,255,255,${(strength * 0.62).toFixed(3)})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      pmctx.globalCompositeOperation = "source-over";
+      pmctx.fillStyle = g;
+      pmctx.beginPath();
+      pmctx.arc(x, y, radius, 0, Math.PI * 2);
+      pmctx.fill();
+    }
+
+    function ensureFieldLoop() {
+      if (reducedMotion || fieldRaf || !fieldRoses.length) return;
+      fieldActive = true;
+      lastFieldTime = 0;
+      fieldRaf = requestAnimationFrame(renderField);
+    }
+
+    function disturbAt(x, y, radius, force, swirl = 0.4) {
+      const r2 = radius * radius;
+      for (const r of fieldRoses) {
+        const dx = r.x - x;
+        const dy = r.y - y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r2 && d2 > 0.01) {
+          const d = Math.sqrt(d2);
+          const falloff = 1 - d / radius;
+          const f = falloff * falloff * force;
+          const nx = dx / d;
+          const ny = dy / d;
+          r.vx += (nx * f - ny * f * swirl) + (Math.random() - 0.5) * 40 * falloff;
+          r.vy += (ny * f + nx * f * swirl) + (Math.random() - 0.5) * 40 * falloff;
+          r.vRot += (Math.random() - 0.5) * 9 * falloff;
+          r.wake = Math.max(r.wake, Math.min(1, falloff * 1.45));
+        }
+      }
+      paintPeekCircle(x, y, radius * 0.78, 0.78);
+      ensureFieldLoop();
+    }
+
+    function triggerShockwave(cx, cy) {
+      shockwaves.push({ x: cx, y: cy, radius: 4, speed: Math.max(fw, fh) * 0.72, strength: 290, life: 0, maxLife: 1.05 });
+      paintPeekCircle(cx, cy, 62, 0.85);
+      ensureFieldLoop();
+    }
+
+    function triggerScatter() {
+      if (!isOpen || reducedMotion) return;
+      if (showingOriginal) {
+        showingOriginal = false;
+        document.body.classList.remove("show-original");
+        modeBtn.textContent = "Original";
+      }
+      scatterUntil = performance.now() + 1250;
+      const cx = fw * 0.5;
+      const cy = fh * 0.46;
+      for (const r of fieldRoses) {
+        const dx = r.hx - cx;
+        const dy = r.hy - cy;
+        const ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.65;
+        const spd = 220 + Math.random() * 440;
+        r.vx += Math.cos(ang) * spd;
+        r.vy += Math.sin(ang) * spd - 60;
+        r.vRot += (Math.random() - 0.5) * 14;
+        r.wake = 1;
+      }
+      pmctx.globalCompositeOperation = "source-over";
+      pmctx.fillStyle = "rgba(255,255,255,0.96)";
+      pmctx.fillRect(0, 0, fw, fh);
+      interactHint.classList.add("used");
+      emitBurst(
+        photoInner.getBoundingClientRect().left + fw / 2,
+        photoInner.getBoundingClientRect().top + fh / 2,
+        24, 30
+      );
+      ensureFieldLoop();
+    }
+
+    function renderField(now) {
+      if (!lastFieldTime) lastFieldTime = now;
+      const dt = Math.min((now - lastFieldTime) / 1000, 0.045);
+      lastFieldTime = now;
+
+      // Active pointer drag continuously parts the roses beneath the brush
+      if (pointerField.active) {
+        const spd = Math.hypot(pointerField.vx, pointerField.vy);
+        disturbAt(pointerField.x, pointerField.y, 68, 175 + Math.min(260, spd * 0.45), 0.35);
+        pointerField.vx *= 0.6;
+        pointerField.vy *= 0.6;
+      }
+
+      // Expanding concentric ripple waves through the rose field
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const w = shockwaves[i];
+        w.life += dt;
+        w.radius += w.speed * dt;
+        const band = 34;
+        const fade = Math.max(0, 1 - w.life / w.maxLife);
+        for (const r of fieldRoses) {
+          const dx = r.hx - w.x;
+          const dy = r.hy - w.y;
+          const d = Math.hypot(dx, dy);
+          const diff = Math.abs(d - w.radius);
+          if (diff < band && d > 1) {
+            const p = (1 - diff / band) * fade;
+            r.vx += (dx / d) * w.strength * p * dt * 8;
+            r.vy += (dy / d) * w.strength * p * dt * 8;
+            r.vRot += (Math.random() - 0.5) * 6 * p;
+            r.wake = Math.max(r.wake, p * 0.98);
+          }
+        }
+        if (w.life >= w.maxLife) shockwaves.splice(i, 1);
+      }
+
+      // Gently fade the peeking full-color photo trail back into white roses
+      const scattering = now < scatterUntil;
+      pmctx.globalCompositeOperation = "destination-out";
+      pmctx.fillStyle = scattering ? "rgba(0,0,0,0.008)" : "rgba(0,0,0,0.032)";
+      pmctx.fillRect(0, 0, fw, fh);
+
+      // Update spring-damper physics on every rose
+      const spring = scattering ? 1.15 : 18.5;
+      const damp = Math.pow(scattering ? 0.36 : 0.045, dt);
+      let stillMoving = scattering || shockwaves.length > 0 || pointerField.active;
+
+      fctx.clearRect(0, 0, fw, fh);
+
+      // Draw revealed real photo softly ONLY inside the parted rose gap
+      if (originalImg.complete && originalImg.naturalWidth) {
+        ppctx.clearRect(0, 0, fw, fh);
+        ppctx.globalCompositeOperation = "source-over";
+        ppctx.drawImage(originalImg, 0, 0, fw, fh);
+        ppctx.globalCompositeOperation = "destination-in";
+        ppctx.drawImage(peekMaskCanvas, 0, 0, fw, fh);
+        fctx.drawImage(peekPhotoCanvas, 0, 0, fw, fh);
+      }
+
+      let anyWake = false;
+      for (const r of fieldRoses) {
+        if (r.wake <= 0.005 && Math.abs(r.vx) < 0.25 && Math.abs(r.vy) < 0.25 && Math.abs(r.x - r.hx) < 0.25 && Math.abs(r.y - r.hy) < 0.25) {
+          continue;
+        }
+
+        const ax = (r.hx - r.x) * spring;
+        const ay = (r.hy - r.y) * spring;
+        r.vx = (r.vx + ax * dt) * damp;
+        r.vy = (r.vy + ay * dt) * damp;
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+        r.rot += r.vRot * dt;
+        r.vRot *= Math.pow(0.08, dt);
+
+        const disp = Math.hypot(r.x - r.hx, r.y - r.hy);
+        if (disp < 0.45 && Math.abs(r.vx) < 1.2 && Math.abs(r.vy) < 1.2 && !scattering) {
+          r.x = r.hx;
+          r.y = r.hy;
+          r.vx = 0;
+          r.vy = 0;
+          r.wake = Math.max(0, r.wake - dt * 2.8);
+        } else {
+          stillMoving = true;
+          r.wake = Math.max(r.wake - dt * 0.55, Math.min(1, disp / 18));
+        }
+
+        if (r.wake > 0.01 && roseSprites.length) {
+          anyWake = true;
+          const sz = r.baseSize * (1 + Math.min(0.68, disp / 42));
+          fctx.save();
+          fctx.globalAlpha = Math.min(1, r.wake * 1.15);
+          fctx.translate(r.x, r.y);
+          fctx.rotate(r.rot);
+          fctx.drawImage(roseSprites[r.spriteIdx], -sz / 2, -sz / 2, sz, sz);
+          fctx.restore();
+        }
+      }
+
+      if (anyWake) stillMoving = true;
+
+      if (stillMoving) {
+        fieldRaf = requestAnimationFrame(renderField);
+      } else {
+        fieldRaf = null;
+        fctx.clearRect(0, 0, fw, fh);
+        pmctx.clearRect(0, 0, fw, fh);
+      }
+    }
+
+    function getLocalPoint(e) {
+      const rect = photoInner.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    photoInner.addEventListener("pointerdown", (e) => {
+      if (!isOpen || showingOriginal || reducedMotion) return;
+      e.stopPropagation();
+      const pt = getLocalPoint(e);
+      pointerField.active = true;
+      pointerField.x = pointerField.px = pt.x;
+      pointerField.y = pointerField.py = pt.y;
+      pointerField.vx = 0;
+      pointerField.vy = 0;
+      interactHint.classList.add("used");
+      triggerShockwave(pt.x, pt.y);
+      emitBurst(e.clientX, e.clientY, 5, 8);
+    });
+
+    photoInner.addEventListener("pointermove", (e) => {
+      if (!isOpen || showingOriginal || reducedMotion) return;
+      const pt = getLocalPoint(e);
+      if (e.pointerType === "mouse" || pointerField.active) {
+        pointerField.vx = (pt.x - pointerField.px) * 14;
+        pointerField.vy = (pt.y - pointerField.py) * 14;
+        pointerField.x = pointerField.px = pt.x;
+        pointerField.y = pointerField.py = pt.y;
+        disturbAt(pt.x, pt.y, e.pointerType === "touch" ? 74 : 58, e.pointerType === "touch" ? 210 : 145, 0.35);
+        interactHint.classList.add("used");
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      pointerField.active = false;
+    });
+    photoInner.addEventListener("pointerleave", () => {
+      pointerField.active = false;
+    });
+
+    /* ---------------- Layer B: Ambient Petals, Dust, Burst & Spiral Assembly ---------------- */
+    const canvas = document.getElementById("petalCanvas");
+    const ctx = canvas.getContext("2d");
+    let cw = 0;
+    let ch = 0;
+    let dpr = 1;
+
+    const ambientPetals = [];
+    const dustMotes = [];
+    const burstParticles = [];
+    const assemblyRoses = [];
+    let rafCanvas = null;
+    let lastTime = 0;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      canvas.style.width = `${cw}px`;
+      canvas.style.height = `${ch}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makePetal(randomY = false) {
+      const size = 9 + Math.random() * 11;
+      return {
+        x: Math.random() * cw,
+        y: randomY ? Math.random() * ch : -size * 2 - Math.random() * 40,
+        vx: -10 + Math.random() * 24,
+        vy: 14 + Math.random() * 18,
+        size,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (-0.5 + Math.random()) * 0.85,
+        phase: Math.random() * Math.PI * 2,
+        swayFreq: 0.6 + Math.random() * 0.65,
+        swayAmp: 12 + Math.random() * 18,
+        tiltSpeed: 0.9 + Math.random() * 1.1,
+        alpha: 0.22 + Math.random() * 0.34,
+        tint: Math.random() < 0.35 ? "238, 229, 208" : "245, 241, 232"
+      };
+    }
+
+    function makeMote() {
+      return {
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: 0.7 + Math.random() * 1.5,
+        vy: -(5 + Math.random() * 9),
+        phase: Math.random() * Math.PI * 2,
+        twinkle: 0.6 + Math.random() * 1.2,
+        alpha: 0.14 + Math.random() * 0.28,
+        gold: Math.random() < 0.48
+      };
+    }
+
+    function emitRoseAssembly(originX, originY) {
+      if (reducedMotion) return;
+      assemblyRoses.length = 0;
+
+      const rect = photoInner.getBoundingClientRect();
+      const targetRect = rect.width > 40 ? rect : {
+        left: cw / 2 - Math.min(cw * 0.35, 145),
+        top: ch * 0.18,
+        width: Math.min(cw * 0.7, 290),
+        height: Math.min(cw * 0.7, 290) * (656 / 407)
+      };
+
+      const stepC = 2;
+      const stepR = 2;
+      for (let r = 0; r < LUM_ROWS; r += stepR) {
+        for (let c = 0; c < LUM_COLS; c += stepC) {
+          const lum = lumBytes[r * LUM_COLS + c] / 255;
+          if (lum < 0.08 && Math.random() < 0.5) continue;
+
+          const u = (c + 1) / LUM_COLS + (Math.random() - 0.5) * 0.02;
+          const v = (r + 1) / LUM_ROWS + (Math.random() - 0.5) * 0.02;
+          const tx = targetRect.left + u * targetRect.width;
+          const ty = targetRect.top + v * targetRect.height;
+
+          const angle = Math.atan2(ty - originY, tx - originX) + (Math.random() - 0.5) * 1.4;
+          const burstDist = 90 + Math.random() * 210;
+          const cx = originX + Math.cos(angle) * burstDist + (Math.random() - 0.5) * 90;
+          const cy = originY + Math.sin(angle) * burstDist + (Math.random() - 0.5) * 90;
+
+          const distNorm = Math.hypot(u - 0.5, v - 0.42);
+          const delay = distNorm * 0.38 + Math.random() * 0.18;
+          const duration = 0.95 + Math.random() * 0.5;
+          const size = (targetRect.width / (LUM_COLS / stepC)) * (1.1 + lum * 0.35);
+          const spriteIdx = roseSprites.length
+            ? Math.min(roseSprites.length - 1, Math.max(0, Math.floor(lum * roseSprites.length)))
+            : -1;
+
+          assemblyRoses.push({
+            sx: originX + (Math.random() - 0.5) * 80,
+            sy: originY + (Math.random() - 0.5) * 80,
+            cx, cy, tx, ty,
+            size, spriteIdx,
+            rotStart: Math.random() * Math.PI * 2,
+            rotEnd: Math.random() * Math.PI * 2,
+            delay, duration, life: 0
+          });
+        }
+      }
+    }
+
+    function emitBurst(cx, cy, roseCount, sparkCount) {
+      if (reducedMotion) return;
+      for (let i = 0; i < roseCount; i++) {
+        const angle = (Math.PI * 2 * i) / roseCount + (Math.random() - 0.5) * 0.42;
+        const speed = 60 + Math.random() * 145;
+        const useRose = roseSprites.length > 0 && Math.random() < 0.6;
+        burstParticles.push({
+          kind: useRose ? "rose" : "petal",
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 18,
+          size: useRose ? 13 + Math.random() * 11 : 8 + Math.random() * 10,
+          spriteIdx: useRose ? Math.floor(Math.random() * roseSprites.length) : 0,
+          rot: angle + Math.random(),
+          vRot: -2 + Math.random() * 4,
+          tilt: Math.random() * Math.PI,
+          tiltSpeed: 1.8 + Math.random() * 2.1,
+          life: 0,
+          maxLife: 1.9 + Math.random() * 1.4,
+          alpha: 0.78 + Math.random() * 0.2,
+          tint: Math.random() < 0.4 ? "238, 229, 208" : "246, 242, 234"
+        });
+      }
+
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 42 + Math.random() * 165;
+        burstParticles.push({
+          kind: "spark",
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 14,
+          r: 0.9 + Math.random() * 1.9,
+          life: 0,
+          maxLife: 1.0 + Math.random() * 1.1,
+          alpha: 0.68 + Math.random() * 0.3
+        });
+      }
+    }
+
+    function drawPetalShape(x, y, size, rot, tilt, tint, alpha) {
+      const squashY = 0.46 + 0.54 * Math.abs(Math.cos(tilt));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1, squashY);
+
+      const grad = ctx.createRadialGradient(0, -size * 0.25, size * 0.08, 0, 0, size);
+      grad.addColorStop(0, `rgba(${tint}, ${alpha})`);
+      grad.addColorStop(0.65, `rgba(${tint}, ${(alpha * 0.72).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(218, 206, 182, ${(alpha * 0.14).toFixed(3)})`);
+
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 0.92);
+      ctx.bezierCurveTo(size * 0.72, -size * 0.65, size * 0.82, size * 0.42, 0, size * 0.9);
+      ctx.bezierCurveTo(-size * 0.82, size * 0.42, -size * 0.72, -size * 0.65, 0, -size * 0.92);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function easeOutExpo(x) {
+      return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+    }
+
+    function initParticles() {
+      resizeCanvas();
+      ambientPetals.length = 0;
+      dustMotes.length = 0;
+      const petalTarget = cw < 640 ? 9 : 14;
+      const moteTarget = cw < 640 ? 22 : 34;
+      for (let i = 0; i < petalTarget; i++) ambientPetals.push(makePetal(true));
+      for (let i = 0; i < moteTarget; i++) dustMotes.push(makeMote());
+    }
+
+    function renderCanvas(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, cw, ch);
+      const t = now * 0.001;
+
+      for (const m of dustMotes) {
+        m.y += m.vy * dt;
+        m.x += Math.sin(t * 0.4 + m.phase) * 6 * dt;
+        if (m.y < -8) {
+          m.y = ch + 8;
+          m.x = Math.random() * cw;
+        }
+        const a = m.alpha * (0.55 + 0.45 * Math.sin(t * m.twinkle + m.phase));
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = m.gold
+          ? `rgba(209, 184, 128, ${a.toFixed(3)})`
+          : `rgba(243, 239, 230, ${(a * 0.85).toFixed(3)})`;
+        ctx.fill();
+      }
+
+      for (let i = 0; i < ambientPetals.length; i++) {
+        const p = ambientPetals[i];
+        p.y += p.vy * dt;
+        p.x += (p.vx + Math.sin(t * p.swayFreq + p.phase) * p.swayAmp) * dt;
+        p.rot += p.vRot * dt;
+        const tilt = t * p.tiltSpeed + p.phase;
+        if (p.y > ch + p.size * 2.5 || p.x < -p.size * 3 || p.x > cw + p.size * 3) {
+          ambientPetals[i] = makePetal(false);
+        }
+        drawPetalShape(p.x, p.y, p.size, p.rot, tilt, p.tint, p.alpha);
+      }
+
+      for (let i = assemblyRoses.length - 1; i >= 0; i--) {
+        const r = assemblyRoses[i];
+        r.life += dt;
+        if (r.life < r.delay) continue;
+        const raw = (r.life - r.delay) / r.duration;
+        if (raw >= 1.38) {
+          assemblyRoses.splice(i, 1);
+          continue;
+        }
+
+        const p = Math.min(1, raw);
+        const e = easeOutExpo(p);
+        const inv = 1 - e;
+        const x = inv * inv * r.sx + 2 * inv * e * r.cx + e * e * r.tx;
+        const y = inv * inv * r.sy + 2 * inv * e * r.cy + e * e * r.ty;
+        const rot = r.rotStart + (r.rotEnd - r.rotStart) * e;
+        const fade = raw < 0.14 ? raw / 0.14 : raw > 1 ? 1 - (raw - 1) / 0.38 : 1;
+        const sz = r.size * (0.55 + 0.55 * (1 - e * 0.15));
+
+        if (roseSprites.length && r.spriteIdx >= 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, fade * 0.96));
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.drawImage(roseSprites[r.spriteIdx], -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+        } else {
+          drawPetalShape(x, y, sz * 0.5, rot, p * 2, "245, 241, 232", fade * 0.78);
+        }
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.life += dt;
+        if (b.life >= b.maxLife) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        const progress = b.life / b.maxLife;
+        const fade = progress < 0.12 ? progress / 0.12 : 1 - Math.pow((progress - 0.12) / 0.88, 1.55);
+
+        b.vx *= Math.pow(0.28, dt);
+        b.vy = b.vy * Math.pow(0.32, dt) + (b.kind === "spark" ? 16 : 26) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        if (b.kind === "rose" && roseSprites.length) {
+          b.rot += b.vRot * dt;
+          ctx.save();
+          ctx.globalAlpha = b.alpha * fade;
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+          ctx.drawImage(roseSprites[b.spriteIdx], -b.size / 2, -b.size / 2, b.size, b.size);
+          ctx.restore();
+        } else if (b.kind === "petal") {
+          b.rot += b.vRot * dt;
+          b.tilt += b.tiltSpeed * dt;
+          drawPetalShape(b.x, b.y, b.size * (0.9 + 0.16 * (1 - progress)), b.rot, b.tilt, b.tint, b.alpha * fade);
+        } else {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * (0.65 + 0.45 * fade), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(222, 198, 144, ${(b.alpha * fade).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      rafCanvas = requestAnimationFrame(renderCanvas);
+    }
+
+    if (!reducedMotion && ctx) {
+      initParticles();
+      rafCanvas = requestAnimationFrame(renderCanvas);
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (roseSprites.length) initRoseField();
+      }, { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (rafCanvas) cancelAnimationFrame(rafCanvas);
+          rafCanvas = null;
+          lastTime = 0;
+        } else if (!rafCanvas) {
+          rafCanvas = requestAnimationFrame(renderCanvas);
+        }
+      });
+    }
+
+    /* ---------------- Open / Replay / Scatter / Mode Toggle ---------------- */
+    function openScene() {
+      if (isOpen) return;
+      isOpen = true;
+      const rect = trigger.getBoundingClientRect();
+      const ox = rect.left + rect.width / 2;
+      const oy = rect.top + rect.height / 2;
+
+      document.body.classList.add("is-open");
+      introLayer.setAttribute("aria-hidden", "true");
+      revealLayer.setAttribute("aria-hidden", "false");
+
+      emitBurst(ox, oy, 16, 26);
+      requestAnimationFrame(() => {
+        if (roseSprites.length) initRoseField();
+        emitRoseAssembly(ox, oy);
+      });
+    }
+
+    function resetScene() {
+      if (!isOpen) return;
+      isOpen = false;
+      showingOriginal = false;
+      assemblyRoses.length = 0;
+      shockwaves.length = 0;
+      scatterUntil = 0;
+      pointerField.active = false;
+      if (fieldRaf) {
+        cancelAnimationFrame(fieldRaf);
+        fieldRaf = null;
+      }
+      for (const r of fieldRoses) {
+        r.x = r.hx;
+        r.y = r.hy;
+        r.vx = 0;
+        r.vy = 0;
+        r.vRot = 0;
+        r.wake = 0;
+      }
+      fctx.clearRect(0, 0, fw, fh);
+      pmctx.clearRect(0, 0, fw, fh);
+      document.body.classList.remove("is-open", "show-original");
+      interactHint.classList.remove("used");
+      modeBtn.textContent = "Original";
+      introLayer.setAttribute("aria-hidden", "false");
+      revealLayer.setAttribute("aria-hidden", "true");
+      parallaxWrap.style.transform = "";
+      stemParallax.style.transform = "";
+    }
+
+    trigger.addEventListener("click", openScene);
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetScene();
+    });
+    scatterBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      triggerScatter();
+    });
+    modeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showingOriginal = !showingOriginal;
+      document.body.classList.toggle("show-original", showingOriginal);
+      modeBtn.textContent = showingOriginal ? "White roses" : "Original";
+      const rect = photoFrame.getBoundingClientRect();
+      emitBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10, 14);
+    });
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (!isOpen || reducedMotion) return;
+      if (e.target.closest("button") || e.target.closest(".photo-inner")) return;
+
+      emitBurst(e.clientX, e.clientY, 6, 8);
+      const ring = document.createElement("span");
+      ring.className = "tap-ripple";
+      ring.style.left = `${e.clientX}px`;
+      ring.style.top = `${e.clientY}px`;
+      document.body.appendChild(ring);
+      ring.addEventListener("animationend", () => ring.remove());
+    });
+
+    /* Subtle desktop 3D tilt, glare, and opposing depth parallax */
+    const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (supportsHover && !reducedMotion) {
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let rafTilt = null;
+
+      function tickTilt() {
+        currentX += (targetX - currentX) * 0.065;
+        currentY += (targetY - currentY) * 0.065;
+
+        if (isOpen) {
+          const rotY = (currentX * 4.4).toFixed(2);
+          const rotX = (currentY * -3.8).toFixed(2);
+          const tx = (currentX * 7).toFixed(2);
+          const ty = (currentY * 5).toFixed(2);
+          parallaxWrap.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          stemParallax.style.transform = `translate3d(${(currentX * -14).toFixed(2)}px, ${(currentY * -10).toFixed(2)}px, 0)`;
+        }
+
+        if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+          rafTilt = requestAnimationFrame(tickTilt);
+        } else {
+          rafTilt = null;
+        }
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        targetX = (e.clientX / window.innerWidth) * 2 - 1;
+        targetY = (e.clientY / window.innerHeight) * 2 - 1;
+        if (!rafTilt && isOpen) {
+          rafTilt = requestAnimationFrame(tickTilt);
+        }
+      }, { passive: true });
+
+      photoFrame.addEventListener("pointermove", (e) => {
+        const rect = photoFrame.getBoundingClientRect();
+        const gx = ((e.clientX - rect.left) / rect.width) * 100;
+        const gy = ((e.clientY - rect.top) / rect.height) * 100;
+        photoGlare.style.setProperty("--gx", `${gx.toFixed(1)}%`);
+        photoGlare.style.setProperty("--gy", `${gy.toFixed(1)}%`);
+      }, { passive: true });
+    }
+    // Kick off sprite pre-baking only after all DOM & state bindings above are initialized (avoids TDZ crash on cached load).
+    roseTile.addEventListener("load", buildRoseSprites);
+    if (roseTile.complete && roseTile.naturalWidth) buildRoseSprites();
+  </script>
+</body>
+</html>
